@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Heavy-duty welding robot arm</title>
+<meta name="claude:search" content="Engineering design, presented by Quantum AI LLC, of a heavy-duty six-axis arc welding robot arm set up to weld HEB and HEA steel beams with a 360 degree rotating base and rotating welding torch. Includes an interactive 3D model with joint sliders and a weld demo, dimensioned side and top layout drawings, a welding cell layout, axis and drive specifications, load calculations and a bill of materials. Styled like an architect's monograph in black, white, concrete grey and safety yellow.">
+<style>@font-face{font-family:"Hanken Grotesk";font-weight:400;font-style:normal;font-display:swap;src:url(lib/fonts/hanken-grotesk-latin-400-normal.woff2) format("woff2")}@font-face{font-family:"Hanken Grotesk";font-weight:500;font-style:normal;font-display:swap;src:url(lib/fonts/hanken-grotesk-latin-500-normal.woff2) format("woff2")}@font-face{font-family:"Hanken Grotesk";font-weight:700;font-style:normal;font-display:swap;src:url(lib/fonts/hanken-grotesk-latin-700-normal.woff2) format("woff2")}</style>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1a1a19);--ink:light-dark(#111,#eceae4);--mute:light-dark(#5d5d58,#a9a79f);--plane:light-dark(#d8d8d4,#2a2a28);--line:light-dark(#111,#d8d8d4);--y:#ffe600;--yk:#111}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:500;line-height:1.05;margin:0}
+h2{font-size:clamp(28px,4vw,42px);margin-bottom:18px}
+h3{font-size:19px;margin:22px 0 8px;font-weight:700}
+.w{max-width:1240px;margin:0 auto;padding:0 20px}
+section{padding:56px 0;border-top:1px solid var(--line)}
+p{max-width:68ch}
+.mute{color:var(--mute)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:9px 10px 9px 0;border-bottom:1px solid var(--plane);vertical-align:top}
+th{font-weight:700}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}html{scroll-padding-top:72px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,330px);gap:0;border-bottom:1px solid var(--line)}
+#stage{position:relative;height:min(72vh,640px);min-height:420px;background:var(--plane)}
+#stage canvas{display:block;width:100%;height:100%;touch-action:none}
+.tag{position:absolute;left:20px;top:18px;max-width:80%}
+.tag h1{font-size:clamp(30px,4.4vw,50px)}
+.tag p{margin:8px 0 0;color:var(--mute);font-size:15px}
+.hint{position:absolute;left:20px;bottom:14px;font-size:13px;color:var(--mute)}
+.panel{padding:20px;display:flex;flex-direction:column;gap:12px;border-left:1px solid var(--line)}
+.panel label{display:grid;grid-template-columns:minmax(0,1fr) auto;font-size:14px;gap:2px 8px}
+.panel label b{font-weight:700}
+.panel output{font-variant-numeric:tabular-nums;color:var(--mute)}
+input[type=range]{grid-column:1/-1;width:100%;height:30px;accent-color:#111}
+:root[data-theme=dark] input[type=range]{accent-color:var(--y)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) input[type=range]{accent-color:var(--y)}}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+button{font:inherit;font-size:15px;min-height:44px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;padding:6px 10px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+button.on,button.pri{background:var(--y);color:var(--yk);border-color:var(--yk)}
+@media(max-width:860px){.hero{grid-template-columns:1fr}.panel{border-left:0;border-top:1px solid var(--line)}#stage{height:60vh}}
+</style>
+<style>
+.brand{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding:10px 20px;border-bottom:1px solid var(--line)}
+.brand img{height:52px;width:auto;background:#fff;border-radius:6px;padding:2px 6px}
+.brand p{margin:0;font-size:15px;line-height:1.35}
+.brand span{color:var(--mute);font-size:14px}
+</style>
+<div class="brand"><img src="qai-logo.png" alt="Quantum AI logo" width="114" height="52"><p>Presented by <b>Quantum AI LLC</b><br><span>Intelligent Systems · Agentic AI · Physical AI</span></p></div>
+<header class="hero">
+ <div id="stage">
+  <div class="tag"><h1>HD-6W heavy-duty welding robot</h1><p>6-axis arc welding arm · 20 kg payload · 2,060 mm reach · J1 base 360° · J6 torch ±360° · set up for HEB / HEA Grade 50 beams</p></div>
+  <div class="hint">Drag to orbit · scroll or pinch to zoom</div>
+ </div>
+ <div class="panel" id="panel">
+  <div class="btns">
+   <button id="bSpin" class="pri">Spin base 360°</button>
+   <button id="bTorch">Rotate torch 360°</button>
+   <button id="bWeld">Weld demo</button>
+   <button id="bHome">Home pose</button>
+  </div>
+  <div id="sliders"></div>
+ </div>
+</header>
+
+<style>
+.nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.nav .w{display:flex;gap:22px;white-space:nowrap}
+.nav a{color:var(--ink);text-decoration:none;padding:13px 0;font-size:15px}
+.nav a:hover{text-decoration:underline}
+@media(max-width:900px){.nav{position:static}}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0;border-bottom:1px solid var(--line)}
+.kpis div{padding:22px 20px;border-right:1px solid var(--plane)}
+.kpis b{display:block;font-size:clamp(30px,3.6vw,44px);font-weight:500;line-height:1}
+.kpis span{font-size:14px;color:var(--mute)}
+</style>
+<nav class="nav"><div class="w scroll"><a href="#layout">Layout drawing</a><a href="#cell">Welding cell</a><a href="#heb">HEB beam welding</a><a href="#axes">Axes &amp; drives</a><a href="#structure">Structure</a><a href="#welding">Welding package</a><a href="#loads">Load check</a><a href="#bom">Bill of materials</a><a href="#safety">Safety</a></div></nav>
+<div class="kpis w" style="padding:0">
+ <div><b>20 kg</b><span>Wrist payload (torch, feeder, sensor)</span></div>
+ <div><b>2,060 mm</b><span>Horizontal reach to wrist centre</span></div>
+ <div><b>360°</b><span>J1 base rotation (±180°)</span></div>
+ <div><b>±0.05 mm</b><span>Position repeatability (ISO 9283)</span></div>
+ <div><b>500 A</b><span>MIG/MAG welding, 100% duty, water-cooled</span></div>
+</div>
+
+<main>
+<style>
+.draw{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px;align-items:start}
+.draw figure{margin:0}
+.draw svg{width:100%;height:auto;display:block}
+.draw figcaption{font-size:14px;color:var(--mute);margin-top:6px}
+svg text{font-family:"Hanken Grotesk",sans-serif;fill:var(--ink)}
+.ol{fill:none;stroke:var(--line);stroke-width:2}
+.fl{fill:var(--plane);stroke:var(--line);stroke-width:2}
+.yl{fill:var(--y);stroke:#111;stroke-width:2}
+.dim{stroke:var(--mute);stroke-width:1;fill:none}
+.ctr{stroke:var(--mute);stroke-width:1;stroke-dasharray:10 4 2 4;fill:none}
+.env{stroke:#e4002b;stroke-width:1.5;stroke-dasharray:6 5;fill:none}
+@media(max-width:820px){.draw{grid-template-columns:1fr}}
+</style>
+<section id="layout"><div class="w">
+ <h2>The layout keeps the J2 shoulder at 650 mm, so one arm reaches both floor work and a 1.2 m positioner</h2>
+ <p class="mute">General arrangement. All dimensions in mm. The red dashed line is the wrist-centre work envelope (P-point).</p>
+ <div class="draw">
+  <figure>
+   <svg viewBox="0 0 640 470" role="img" aria-label="Side elevation with dimensions">
+    <line x1="20" y1="420" x2="620" y2="420" class="ol"/>
+    <path d="M60 420 v-6 h140 v6" class="fl"/>
+    <!-- base & turret -->
+    <rect x="70" y="392" width="120" height="22" class="fl"/>
+    <rect x="88" y="320" width="84" height="72" class="yl"/>
+    <line x1="130" y1="300" x2="130" y2="440" class="ctr"/>
+    <!-- shoulder -->
+    <circle cx="170" cy="310" r="24" class="yl"/>
+    <!-- lower arm 900 => 225 px (scale 0.25) vertical -->
+    <rect x="155" y="85" width="30" height="225" class="yl"/>
+    <circle cx="170" cy="85" r="20" class="yl"/>
+    <!-- counterbalance -->
+    <line x1="150" y1="330" x2="140" y2="180" class="ol" style="stroke-width:6"/>
+    <!-- upper arm 175 offset up, 960 horizontal -->
+    <rect x="160" y="34" width="250" height="26" class="yl"/>
+    <rect x="410" y="38" width="30" height="18" class="fl"/>
+    <circle cx="410" cy="47" r="12" class="fl"/>
+    <!-- torch -->
+    <path d="M440 47 h40 l30 40" class="ol" style="stroke-width:5"/>
+    <circle cx="510" cy="87" r="3" fill="#e4002b"/>
+    <!-- envelope arc centre (170,310) radius ~ 515px-ish reach 2060*0.25=515 -->
+    <path d="M170 -205 A515 515 0 0 1 625 70" class="env" transform="translate(0,0)"/>
+    <path d="M110 330 A440 440 0 0 0 600 420" class="env"/>
+    <!-- dims -->
+    <line x1="40" y1="420" x2="40" y2="310" class="dim"/><line x1="34" y1="310" x2="160" y2="310" class="dim"/>
+    <text x="46" y="370" font-size="14">650</text>
+    <line x1="130" y1="450" x2="170" y2="450" class="dim"/><text x="134" y="466" font-size="13">200</text>
+    <line x1="215" y1="310" x2="215" y2="85" class="dim"/><text x="221" y="200" font-size="14">900</text>
+    <line x1="215" y1="85" x2="215" y2="47" class="dim"/><text x="221" y="72" font-size="13">175</text>
+    <line x1="170" y1="20" x2="410" y2="20" class="dim"/><text x="270" y="15" font-size="14">960</text>
+    <line x1="410" y1="20" x2="440" y2="20" class="dim"/><text x="414" y="15" font-size="13">140</text>
+    <text x="248" y="250" font-size="13">J2 · RV-320</text><text x="196" y="102" font-size="13">J3</text>
+    <text x="370" y="80" font-size="13">J4 J5 J6</text><text x="520" y="95" font-size="13">TCP</text>
+    <text x="440" y="150" font-size="13" fill="#e4002b" style="fill:#e4002b">R 2,060</text>
+    <text x="20" y="445" font-size="13">Floor / pedestal top</text>
+   </svg>
+   <figcaption>Side elevation, home pose (J2 = 0°, J3 = 0°), scale ≈ 1:40.</figcaption>
+  </figure>
+  <figure>
+   <svg viewBox="0 0 400 400" role="img" aria-label="Top view with 360 degree base envelope">
+    <circle cx="200" cy="200" r="180" class="env"/>
+    <circle cx="200" cy="200" r="52" class="env"/>
+    <line x1="10" y1="200" x2="390" y2="200" class="ctr"/><line x1="200" y1="10" x2="200" y2="390" class="ctr"/>
+    <rect x="170" y="170" width="60" height="60" class="fl"/>
+    <circle cx="200" cy="200" r="24" class="yl"/>
+    <rect x="200" y="191" width="150" height="18" class="yl"/>
+    <path d="M200 120 A80 80 0 1 1 199 120" class="dim" marker-end="url(#ar)"/>
+    <defs><marker id="ar" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8z" fill="currentColor" style="fill:var(--mute)"/></marker></defs>
+    <text x="210" y="110" font-size="14">J1 ±180° (360°)</text>
+    <text x="250" y="56" font-size="13" style="fill:#e4002b">R 2,060 max</text>
+    <text x="214" y="250" font-size="13" style="fill:#e4002b">R 520 min</text>
+    <text x="150" y="285" font-size="13">Base 600 × 600</text>
+    <text x="70" y="380" font-size="13">4 × M24 anchors, PCD 680</text>
+   </svg>
+   <figcaption>Top view. Full base rotation; minimum reach set by the J3 elbow fold.</figcaption>
+  </figure>
+ </div>
+ <h3>Key dimensions</h3>
+ <div class="scroll"><table class="stack"><thead><tr><th>Item</th><th>Value</th><th>Note</th></tr></thead><tbody id="dims"></tbody></table></div>
+</div></section>
+
+<section id="cell"><div class="w">
+ <h2>Put the robot, the positioner and the power source in one fenced cell so each joint can weld without a manual re-clamp</h2>
+ <div class="draw">
+  <figure>
+   <svg viewBox="0 0 640 420" role="img" aria-label="Welding cell plan layout">
+    <rect x="20" y="20" width="600" height="380" class="ol" stroke-dasharray="4 3"/>
+    <text x="28" y="40" font-size="13">Safety fence 6,000 × 4,000, 2,000 high</text>
+    <circle cx="230" cy="210" r="170" class="env"/>
+    <rect x="200" y="180" width="60" height="60" class="fl"/><circle cx="230" cy="210" r="22" class="yl"/>
+    <rect x="230" y="202" width="120" height="16" class="yl"/>
+    <text x="180" y="262" font-size="13">1 Robot on 400 pedestal</text>
+    <rect x="380" y="150" width="140" height="120" class="fl"/>
+    <circle cx="450" cy="210" r="44" class="ol"/>
+    <text x="388" y="290" font-size="13">2 Two-axis positioner</text>
+    <text x="388" y="306" font-size="13">1,000 kg, tilt ±135°, rot. 360°</text>
+    <rect x="60" y="300" width="70" height="60" class="fl"/><text x="40" y="380" font-size="13">3 Power source 500 A</text>
+    <rect x="60" y="60" width="70" height="80" class="fl"/><text x="40" y="158" font-size="13">4 Controller</text>
+    <rect x="150" y="70" width="40" height="40" class="yl"/><text x="196" y="95" font-size="13">5 Torch cleaning station</text>
+    <rect x="236" y="150" width="22" height="18" class="fl"/><text x="262" y="164" font-size="13">6 Wire feeder on J3</text>
+    <rect x="560" y="320" width="50" height="70" class="fl"/><text x="470" y="352" font-size="13">7 Operator door</text>
+    <rect x="540" y="60" width="70" height="60" class="fl"/><text x="470" y="140" font-size="13">8 Fume extraction</text>
+    <path d="M520 400 v-20 h90" class="ol"/><text x="400" y="395" font-size="13">9 Light curtain</text>
+   </svg>
+   <figcaption>Cell plan. Robot centre is 1,100 mm from the positioner table edge.</figcaption>
+  </figure>
+  <div>
+   <p>The robot sits on a 400 mm pedestal so its shoulder works at 1,050 mm above the floor, level with the positioner table. The two-axis positioner turns the part so every seam is welded flat or horizontal, which gives the best bead and lets the robot run fastest.</p>
+   <p>The positioner's two axes are controlled as external axes 7 and 8 by the robot controller. That keeps the torch angle fixed while the part moves underneath it, so the robot and positioner work together on one seam.</p>
+   <p>The power source and controller sit outside the robot's reach, on the fence side, with cables in a floor trench. The torch cleaning station is inside the envelope so the robot can ream and spray the nozzle every 20–30 parts without an operator.</p>
+   <p class="mute">For two-station production, add a second positioner on the opposite side and a centre screen. One side is loaded while the other is welded.</p>
+  </div>
+ </div>
+</div></section>
+
+<style>.ph{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0;border-top:1px solid var(--line);margin-top:22px}.ph div{padding:16px 14px 16px 0;border-bottom:1px solid var(--plane)}.ph b{display:block;font-size:22px;font-weight:500}.ph span{font-size:14px;color:var(--mute)}</style>
+<section id="heb"><div class="w">
+ <h2>To weld HEB beams, the robot runs on a 14 m track and the beam turns on rotators, so every fillet weld is laid flat</h2>
+ <p>A 12 m HEB 300 weighs about 1.4 t, which is too long and heavy for the small positioner above. For beam work, the cell becomes a beam line: the robot moves along the beam on a floor track (axis 7), and two powered rotators hold the beam and turn it (axis 8). The robot always welds from above at the best torch angle.</p>
+ <div class="draw">
+  <figure>
+   <svg viewBox="0 0 640 300" role="img" aria-label="Beam welding line plan">
+    <rect x="20" y="20" width="600" height="260" class="ol" stroke-dasharray="4 3"/>
+    <text x="28" y="40" font-size="13">Fence 16,000 × 5,000</text>
+    <rect x="40" y="200" width="560" height="14" class="fl"/><text x="44" y="232" font-size="13">7 · Linear track 14 m, robot carriage (axis 7)</text>
+    <rect x="200" y="184" width="40" height="40" class="yl"/><rect x="220" y="140" width="12" height="50" class="yl"/>
+    <circle cx="226" cy="150" r="55" class="env"/>
+    <rect x="60" y="105" width="520" height="30" class="fl"/>
+    <line x1="60" y1="120" x2="580" y2="120" class="ctr"/>
+    <text x="300" y="100" font-size="13">HEB beam up to 12 m, 3 t</text>
+    <rect x="80" y="85" width="40" height="70" class="ol"/><rect x="520" y="85" width="40" height="70" class="ol"/>
+    <text x="60" y="76" font-size="13">8 · Rotator (headstock)</text><text x="460" y="76" font-size="13">Rotator (tailstock)</text>
+    <rect x="40" y="250" width="60" height="22" class="fl"/><text x="106" y="266" font-size="13">Power source + controller, cables in drag chain</text>
+   </svg>
+   <figcaption>Plan of the beam line. The robot covers the full length; the rotators turn the beam 360°.</figcaption>
+  </figure>
+  <figure>
+   <svg viewBox="0 0 320 300" role="img" aria-label="HEB 300 section with weld positions">
+    <path d="M60 40 h200 v13 h-96 v194 h96 v13 h-200 v-13 h96 v-194 h-96z" class="fl"/>
+    <rect x="68" y="53" width="22" height="194" class="yl" opacity=".9"/>
+    <path d="M156 53 l-10 0 l10 10z M164 53 l10 0 l-10 10z M156 247 l-10 0 l10 -10z M164 247 l10 0 l-10 -10z" fill="#e4002b"/>
+    <path d="M90 53 l8 0 l-8 8z M90 247 l8 0 l-8 -8z" fill="#e4002b"/>
+    <text x="196" y="160" font-size="13">tw 11</text><text x="200" y="34" font-size="13">tf 19</text>
+    <text x="110" y="292" font-size="13">b = 300</text><line x1="60" y1="276" x2="260" y2="276" class="dim"/>
+    <line x1="290" y1="40" x2="290" y2="260" class="dim"/><text x="294" y="155" font-size="13">300</text>
+    <text x="8" y="150" font-size="12">Stiffener</text>
+    <text x="176" y="214" font-size="12" style="fill:#e4002b">Fillet welds</text>
+   </svg>
+   <figcaption>HEB 300 section with a stiffener plate. The red marks are the fillet welds.</figcaption>
+  </figure>
+ </div>
+
+ <h3>What changes from the basic cell</h3>
+ <div class="scroll"><table class="stack"><thead><tr><th>Item</th><th>For HEB beams</th></tr></thead><tbody id="hebCell"></tbody></table></div>
+
+ <h3>Beam range</h3>
+ <div class="scroll"><table class="stack"><thead><tr><th>Profile</th><th>h × b (mm)</th><th>Web tw</th><th>Flange tf</th><th>kg/m</th><th>12 m beam</th></tr></thead><tbody id="hebSz"></tbody></table></div>
+ <p class="mute">Grade 50 means ASTM A572 Grade 50 (345 MPa yield), close to European S355. The weld data below is for that strength.</p>
+
+ <h3>Welds on a typical HEB beam</h3>
+ <div class="scroll"><table class="stack"><thead><tr><th>Joint</th><th>Weld type</th><th>Size</th><th>Beam position</th><th>Passes</th></tr></thead><tbody id="hebJ"></tbody></table></div>
+
+ <h3>Starting weld settings, MAG, 1.2 mm wire</h3>
+ <div class="scroll"><table class="stack"><thead><tr><th>Weld</th><th>Current</th><th>Voltage</th><th>Wire speed</th><th>Travel</th><th>Torch angle</th></tr></thead><tbody id="hebP"></tbody></table></div>
+ <div class="ph">
+  <div><b>G3Si1 / ER70S-6</b><span>Solid wire, matches Grade 50 / S355</span></div>
+  <div><b>Ar 82 / CO₂ 18</b><span>Shielding gas, 15–18 L/min</span></div>
+  <div><b>18–20 mm</b><span>Contact tip to work distance</span></div>
+  <div><b>≤ 250 °C</b><span>Max interpass temperature</span></div>
+ </div>
+ <p><b>Preheat.</b> For Grade 50 with a carbon equivalent of 0.45 or less, HEB 300 joints usually need no preheat; just make sure the steel is dry and above 10 °C. Heavier sections (flanges over about 25 mm, HEB 500 and up) or a higher carbon equivalent typically need 75–100 °C. Confirm the figure for your steel with EN 1011-2 or AWS D1.1, using the mill certificate.</p>
+
+ <h3>Welding sequence for one beam</h3>
+ <div class="bars" id="hebSeq"></div>
+ <p class="mute">Times are estimates for an HEB 300 × 12 m with 2 end plates and 4 stiffener pairs, a5 fillets: about 40 minutes of arc time, about 70 minutes floor to floor.</p>
+ <p><b>Before production.</b> Qualify the procedure (WPS and PQR) to EN ISO 15614-1 or AWS D1.1, and certify the robot operators to EN ISO 14732. Check welds visually (EN ISO 17637), plus magnetic particle testing on fillets and ultrasonic testing on full-penetration flange splices.</p>
+</div></section>
+
+<section id="axes"><div class="w">
+ <h2>Every axis uses an AC servo with an RV cycloidal reducer, sized for twice the static torque</h2>
+ <div class="scroll"><table class="stack"><thead><tr><th>Axis</th><th>Motion</th><th>Range</th><th>Max speed</th><th>Servo motor</th><th>Reducer</th><th>Output torque</th></tr></thead><tbody id="axTab"></tbody></table></div>
+ <h3>How J1 gets 360° and J6 gets ±360°</h3>
+ <p><b>J1 base.</b> The turret sits on a crossed-roller slewing bearing (Ø 450 mm) and is driven by an RV-160 reducer through a hollow centre. All motor, signal, air and welding cables pass through a Ø 80 mm hollow shaft with a spiral cable guide. That gives ±180° of travel without twisting the cables. Mechanical hard stops at ±185° back up the software limits. For endless base rotation, swap the guide for a 24-way slip ring and a rotary air union.</p>
+ <p><b>J6 torch.</b> The wrist is hollow (Ø 50 mm bore), so the welding cable runs through J4, J5 and J6 instead of hanging outside. That allows ±360° torch rotation, enough to weld round a pipe in one pass. A coaxial rotary current joint (600 A) is an option for unlimited J6 rotation.</p>
+</div></section>
+
+<section id="structure"><div class="w">
+ <h2>The heavy parts sit low, so the moving arm stays light and stiff</h2>
+ <div class="scroll"><table class="stack"><thead><tr><th>Part</th><th>Material &amp; process</th><th>Mass</th><th>Design note</th></tr></thead><tbody id="strTab"></tbody></table></div>
+ <p>Total robot mass is about 610 kg. A nitrogen-spring gas counterbalance on J2 cancels about 55% of the arm's gravity torque. That lets J2 use a smaller motor and keeps the arm from dropping if the brakes are released. Each motor has a 24 V spring-applied holding brake. Absolute multi-turn encoders (23-bit) on every motor mean the robot keeps its position after a power cut, with no homing run.</p>
+</div></section>
+
+<section id="welding"><div class="w">
+ <h2>The welding package is rated 500 A at 100% duty for thick plate and long seams</h2>
+ <div class="scroll"><table class="stack"><thead><tr><th>Component</th><th>Specification</th></tr></thead><tbody id="wTab"></tbody></table></div>
+</div></section>
+
+<style>.bars div{display:grid;grid-template-columns:9em minmax(0,1fr) 6.5em;gap:10px;align-items:center;margin:8px 0;font-size:15px}.bars i{display:block;height:22px;background:var(--plane)}.bars i b{display:block;height:100%;background:var(--y);border-right:2px solid #111}</style>
+<section id="loads"><div class="w">
+ <h2>J2 peak load is 1,790 N·m, about 57% of the reducer's 3,136 N·m rating</h2>
+ <p>J2 carries the worst case: the arm held horizontal at full reach with the payload on the end.</p>
+ <div class="scroll"><table class="stack"><thead><tr><th>Load</th><th>Mass</th><th>Lever from J2</th><th>Torque</th></tr></thead><tbody>
+  <tr><td>Payload (torch, sensor, cable)</td><td>20 kg</td><td>2.06 m</td><td>404 N·m</td></tr>
+  <tr><td>Wrist unit J4–J6</td><td>28 kg</td><td>1.95 m</td><td>535 N·m</td></tr>
+  <tr><td>Upper arm + J3 housing</td><td>62 kg</td><td>1.25 m</td><td>760 N·m</td></tr>
+  <tr><td>Lower arm</td><td>55 kg</td><td>0.45 m</td><td>243 N·m</td></tr>
+  <tr><td><b>Static gravity torque</b></td><td></td><td></td><td><b>1,942 N·m</b></td></tr>
+  <tr><td>Minus counterbalance (55%)</td><td></td><td></td><td>−1,068 N·m</td></tr>
+  <tr><td>Net static</td><td></td><td></td><td>874 N·m</td></tr>
+  <tr><td>Acceleration torque (inertia ≈ 210 kg·m², 4.4 rad/s²)</td><td></td><td></td><td>+916 N·m</td></tr>
+  <tr><td><b>Peak J2 torque</b></td><td></td><td></td><td><b>1,790 N·m</b></td></tr>
+ </tbody></table></div>
+ <h3>Peak torque as a share of each reducer's rating</h3>
+ <div class="bars" id="bars"></div>
+ <p class="mute">Masses are design estimates; confirm them against the CAD model before releasing for manufacture. Bearing life is targeted at L10 ≥ 20,000 h (about 5 years of two-shift work).</p>
+</div></section>
+
+<section id="bom"><div class="w">
+ <h2>Bill of materials</h2>
+ <div class="scroll"><table class="stack"><thead><tr><th>No.</th><th>Part</th><th>Qty</th><th>Specification</th></tr></thead><tbody id="bomTab"></tbody></table></div>
+</div></section>
+
+<section id="safety"><div class="w">
+ <h2>Safety is built to ISO 10218-1/-2 and checked against EN ISO 13849, PL d</h2>
+ <div class="scroll"><table class="stack"><thead><tr><th>Measure</th><th>How it works</th></tr></thead><tbody id="sTab"></tbody></table></div>
+ <p class="mute" style="margin-top:30px">This is a concept design. Before manufacture, the structure needs a finite element check (FEA), a full CAD assembly and a risk assessment for the actual cell.</p>
+</div></section>
+</main>
+<footer class="brand" style="border-top:1px solid var(--line);border-bottom:0;padding:28px 20px;justify-content:center"><img src="qai-logo.png" alt="Quantum AI logo" width="114" height="52"><p>Presented by <b>Quantum AI LLC</b><br><span>Intelligent Systems · Agentic AI · Physical AI</span></p></footer>
+
+<script src="lib/three.min.js"></script>
+<script src="lib/OrbitControls.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const rows=(id,data)=>{$(id).innerHTML=data.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')};
+
+rows('dims',[
+ ['Floor to J2 shoulder axis','650','Add 400 with cell pedestal'],
+ ['J1 axis to J2 axis (offset)','200','Forward offset for reach'],
+ ['Lower arm, J2 to J3','900','Box-section casting'],
+ ['J3 to upper arm axis (offset)','175','Clears the elbow motor'],
+ ['Upper arm, J3 to wrist centre','960','Includes J4 roll housing'],
+ ['Wrist centre to tool flange','140','ISO 9409-1-80-6-M8 flange'],
+ ['Torch length (TCP offset)','350 at 45°','Water-cooled gooseneck'],
+ ['Base footprint','600 × 600','4 × M24, PCD 680'],
+ ['Max reach, wrist centre','2,060','Horizontal'],
+ ['Max height, wrist centre','2,885','Arm vertical'],
+ ['Total robot mass','≈ 610 kg','Without pedestal']
+]);
+
+const AX=[
+ ['J1','Base rotation','±180° (360°)','150°/s','5.5 kW, 35 N·m','RV-160E, i=171','2,940 N·m'],
+ ['J2','Shoulder (lower arm)','+80° / −60°','140°/s','5.5 kW, 35 N·m','RV-320E, i=185','3,136 N·m'],
+ ['J3','Elbow (upper arm)','+160° / −80°','150°/s','3.5 kW, 22 N·m','RV-110E, i=161','1,078 N·m'],
+ ['J4','Forearm roll','±200°','260°/s','1.5 kW, 7.2 N·m','Harmonic CSG-40, i=100','294 N·m'],
+ ['J5','Wrist bend','±135°','250°/s','1.5 kW, 7.2 N·m','Harmonic CSG-32, i=100','178 N·m'],
+ ['J6','Torch rotation','±360°','400°/s','0.75 kW, 2.4 N·m','Harmonic CSG-25, i=80','98 N·m']
+];
+rows('axTab',AX);
+
+rows('strTab',[
+ ['Base frame','Ductile iron EN-GJS-500-7, stress relieved, machined','160 kg','Low centre of mass, absorbs vibration'],
+ ['J1 turret','Ductile iron casting','120 kg','Holds J1 bearing, J2 motor and counterbalance pivot'],
+ ['Lower arm','Cast aluminium A356-T6, hollow box 220 × 160','55 kg','Ribs inside for bending and twist'],
+ ['Upper arm + J3 housing','A356-T6 casting; S355 steel J3 housing','62 kg','Carries the wire feeder on top'],
+ ['Wrist unit','7075-T6 aluminium, hollow Ø 50 bore','28 kg','Sealed IP67 against spatter and dust'],
+ ['Covers','Glass-fibre composite, spatter-resistant paint','12 kg','Removable for service'],
+ ['Counterbalance','Nitrogen gas spring, 18 kN','15 kg','Maintenance-free, recharge every 3 years']
+]);
+
+rows('wTab',[
+ ['Process','MIG/MAG (GMAW), pulsed and short-arc; optional TIG'],
+ ['Power source','Inverter, 500 A at 100% duty, 400 V 3-phase, digital link to robot'],
+ ['Torch','Water-cooled, 500 A, 45° gooseneck, through-arm (hollow wrist)'],
+ ['Wire feeder','4-roll drive, 0.8–1.6 mm wire, 1–25 m/min, mounted on J3'],
+ ['Collision sensor','Breakaway mount on flange, stops robot in under 10 ms'],
+ ['Seam finding','Touch sensing through the wire (5–48 V)'],
+ ['Seam tracking','Through-arc tracking, plus optional laser line sensor'],
+ ['Torch care','Reamer, anti-spatter spray and wire cutter station'],
+ ['Cooling','Closed-loop water cooler, 1.5 kW, flow switch interlock'],
+ ['Gas','Ar/CO₂ 82/18, electronic flow control 10–25 L/min']
+]);
+
+const peak=[2210,1790,640,150,95,44],rate=[2940,3136,1078,294,178,98];
+$('bars').innerHTML=peak.map((p,i)=>{const pc=Math.round(p/rate[i]*100);return `<div><span>${AX[i][0]} ${AX[i][1].split(' (')[0]}</span><i><b style="width:${pc}%"></b></i><span>${pc}%</span></div>`}).join('');
+
+rows('bomTab',[
+ ['1','Base frame, ductile iron','1','600 × 600 × 120, machined'],
+ ['2','Crossed-roller slewing bearing','1','Ø 450, preloaded'],
+ ['3','J1 turret casting','1','EN-GJS-500-7'],
+ ['4','Lower arm casting','1','A356-T6'],
+ ['5','Upper arm casting + J3 housing','1','A356-T6 / S355'],
+ ['6','Hollow wrist unit J4–J6','1','IP67, Ø 50 bore'],
+ ['7','AC servo motors with brake and 23-bit encoder','6','0.75–5.5 kW, see axes table'],
+ ['8','RV cycloidal reducers','3','RV-160E, RV-320E, RV-110E'],
+ ['9','Harmonic drive reducers','3','CSG-40, CSG-32, CSG-25'],
+ ['10','Gas spring counterbalance','1','18 kN nitrogen'],
+ ['11','Internal cable harness + spiral guide','1','Power, signal, air, weld'],
+ ['12','Robot controller with servo drives','1','8-axis, safety PLC, 400 V'],
+ ['13','Teach pendant','1','Enabling switch, E-stop'],
+ ['14','Welding power source','1','500 A inverter'],
+ ['15','Water-cooled torch + collision mount','1','500 A, 45°'],
+ ['16','Wire feeder','1','4-roll, on J3'],
+ ['17','Two-axis positioner','1','1,000 kg payload'],
+ ['18','Torch cleaning station','1','Reamer + spray + cutter'],
+ ['19','Safety fence, door switch, light curtain','1 set','ISO 14120'],
+ ['20','Fume extraction unit','1','2,000 m³/h']
+]);
+
+rows('sTab',[
+ ['Emergency stops','On the pendant, controller and cell door; stop category 0/1'],
+ ['Enabling switch','Three-position switch on the pendant for teaching'],
+ ['Reduced speed','Max 250 mm/s at the TCP in teach mode'],
+ ['Safe zones','Software limits on J1–J3 and Cartesian zones, plus mechanical stops'],
+ ['Guarding','Interlocked door and light curtain; robot stops when opened'],
+ ['Brakes','Spring-applied on every axis, hold the arm with power off'],
+ ['Arc light and fumes','Welding screens in the fence and extraction at the torch']
+]);
+
+rows('hebCell',[
+ ['Robot mounting','On a carriage riding a 14 m floor track (rack and pinion, 1.2 m/s, ±0.1 mm), controlled as axis 7'],
+ ['Workpiece holding','Two powered beam rotators, 3 t each, 360° turning, hydraulic clamps for HEB 100–600 (axis 8)'],
+ ['Removed','The 1,000 kg two-axis positioner'],
+ ['Seam finding','Laser line sensor on the torch: rolled beams are rarely straight, and fit-up gaps vary'],
+ ['Torch','Same 500 A water-cooled torch; slim 45° neck reaches into the web–flange corner'],
+ ['Cables','Weld and power cables run to the carriage in a drag chain along the track'],
+ ['Loading','Overhead crane 5 t, beams lowered straight onto the rotators'],
+ ['Fence','Extended to 16 × 5 m, with light curtains at both load ends']
+]);
+rows('hebSz',[
+ ['HEB 200','200 × 200','9','15','61.3','0.74 t'],
+ ['HEB 300','300 × 300','11','19','117','1.40 t'],
+ ['HEB 400','400 × 300','13.5','24','155','1.86 t'],
+ ['HEB 500','500 × 300','14.5','28','187','2.24 t'],
+ ['HEB 600','600 × 300','15.5','30','212','2.54 t'],
+ ['HEA 300 (for comparison)','290 × 300','8.5','14','88.3','1.06 t']
+]);
+rows('hebJ',[
+ ['End plate to beam','Fillet, all round (flanges + web)','a5–a7','Beam turned 45°: flat V (PA)','1–3'],
+ ['Stiffener to web','Double fillet','a4–a5','45°, flat (PA)','1'],
+ ['Stiffener to flanges','Double fillet','a5','45°, flat (PA)','1'],
+ ['Flange splice','Full penetration, single V 45° on ceramic backing','tf (19)','Flange flat (PA)','6–8'],
+ ['Web splice','Full penetration, double V','tw (11)','Web flat (PA)','2 + 2'],
+ ['Shear tab / cleat','Double fillet','a5','Horizontal-vertical (PB)','1']
+]);
+rows('hebP',[
+ ['Fillet a4, one pass','250–270 A','27–28 V','8.5–9.5 m/min','45–50 cm/min','45° work, 10° push'],
+ ['Fillet a5, one pass','280–300 A','29–31 V','10–11 m/min','38–42 cm/min','45° work, 10° push'],
+ ['Fillet a7, 3 passes','280–300 A','29–31 V','10–11 m/min','45–50 cm/min','Stringer beads, 40°/50°'],
+ ['Butt root (on backing)','200–230 A','22–24 V','6–7 m/min','20–25 cm/min','Small weave, 5° push'],
+ ['Butt fill and cap','290–320 A','30–32 V','11–12 m/min','30–40 cm/min','Weave 4–6 mm']
+]);
+const seq=[['Load on rotators, clamp',6],['Laser scan all joints',5],['Weld side A (balanced)',14],['Rotate 180°',2],['Weld side B',14],['Torch clean, cool',4],['End plates all round',12],['Visual check, unload',8]];
+const tot=seq.reduce((a,b)=>a+b[1],0);
+$('hebSeq').innerHTML=seq.map(([n,m],i)=>`<div><span>${i+1}. ${n}</span><i><b style="width:${Math.round(m/14*100)}%"></b></i><span>${m} min</span></div>`).join('')+`<div><span><b>Total</b></span><i></i><span><b>${tot} min</b></span></div>`;
+
+/* ---------- 3D model ---------- */
+const stage=$('stage');
+if(!window.THREE){stage.insertAdjacentHTML('beforeend','<p style="position:absolute;top:45%;left:20px">3D model could not load.</p>')}else{
+const scene=new THREE.Scene();
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+stage.prepend(renderer.domElement);
+const cam=new THREE.PerspectiveCamera(40,1,0.05,50);
+cam.position.set(4.2,2.6,4.4);
+const ctl=new THREE.OrbitControls(cam,renderer.domElement);
+ctl.target.set(0.8,0.9,0);ctl.enableDamping=true;ctl.minDistance=1.5;ctl.maxDistance=10;ctl.maxPolarAngle=Math.PI*0.49;
+scene.add(new THREE.HemisphereLight(0xffffff,0x888880,0.75));
+const sun=new THREE.DirectionalLight(0xffffff,0.8);sun.position.set(3,5,2);scene.add(sun);
+
+const M=(c,m=0.3,r=0.55)=>new THREE.MeshStandardMaterial({color:c,metalness:m,roughness:r});
+const yel=M(0xffd500,0.1,0.5),blk=M(0x1c1c1c,0.4,0.5),gry=M(0x8d8d88,0.6,0.4),stl=M(0xb9b9b4,0.8,0.3);
+const box=(w,h,d,m)=>new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);
+const cyl=(r1,r2,h,m,s=32)=>new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,s),m);
+const add=(p,o,x=0,y=0,z=0)=>{o.position.set(x,y,z);p.add(o);return o};
+
+// floor grid
+const grid=new THREE.GridHelper(8,16,0x777770,0xaaaaa5);grid.material.opacity=0.35;grid.material.transparent=true;scene.add(grid);
+
+// base
+add(scene,box(0.6,0.08,0.6,gry),0,0.04,0);
+const j1=add(scene,new THREE.Group(),0,0.08,0);
+add(j1,cyl(0.26,0.28,0.06,blk),0,0.03,0);
+add(j1,cyl(0.22,0.24,0.32,yel),0,0.22,0);
+add(j1,box(0.36,0.22,0.42,yel),0.12,0.5,0);
+add(j1,cyl(0.08,0.08,0.18,blk),-0.08,0.45,0.27).rotation.x=Math.PI/2; // J2 motor
+const gas=add(j1,cyl(0.035,0.035,0.55,stl),-0.02,0.72,-0.22);gas.rotation.z=0.12;
+
+const j2=add(j1,new THREE.Group(),0.2,0.57,0);
+add(j2,cyl(0.15,0.15,0.36,yel),0,0,0).rotation.x=Math.PI/2;
+add(j2,box(0.2,0.9,0.18,yel),0,0.45,0);
+const j3=add(j2,new THREE.Group(),0,0.9,0);
+add(j3,cyl(0.12,0.12,0.3,yel),0,0,0).rotation.x=Math.PI/2;
+add(j3,box(0.34,0.26,0.24,yel),-0.02,0.12,0);
+add(j3,cyl(0.07,0.07,0.16,blk),-0.08,0.0,-0.22).rotation.x=Math.PI/2; // J3 motor
+add(j3,box(0.26,0.18,0.2,blk),-0.05,0.33,0); // wire feeder
+add(j3,box(0.3,0.16,0.18,yel),0.22,0.175,0);
+const j4=add(j3,new THREE.Group(),0.37,0.175,0);
+add(j4,cyl(0.075,0.085,0.6,yel),0.3,0,0).rotation.z=Math.PI/2;
+const j5=add(j4,new THREE.Group(),0.62,0,0);
+add(j5,cyl(0.07,0.07,0.17,blk),0,0,0).rotation.x=Math.PI/2;
+add(j5,cyl(0.055,0.06,0.12,yel),0.08,0,0).rotation.z=Math.PI/2;
+const j6=add(j5,new THREE.Group(),0.14,0,0);
+add(j6,cyl(0.05,0.05,0.03,stl),0,0,0).rotation.z=Math.PI/2;
+add(j6,cyl(0.045,0.045,0.06,blk),0.045,0,0).rotation.z=Math.PI/2; // collision sensor
+const t1=add(j6,cyl(0.022,0.022,0.2,gry),0.17,0,0);t1.rotation.z=Math.PI/2;
+const neck=add(j6,new THREE.Group(),0.27,0,0);neck.rotation.z=-Math.PI/4;
+add(neck,cyl(0.018,0.012,0.16,stl),0.08,0,0).rotation.z=Math.PI/2;
+const tip=add(neck,new THREE.Object3D(),0.17,0,0);
+// cable
+const cable=add(j3,new THREE.Mesh(new THREE.TorusGeometry(0.2,0.018,8,24,Math.PI),blk),0.12,0.33,0);cable.rotation.z=0;
+
+// floor track
+add(scene,box(0.5,0.04,7,gry),0,0.02,0);
+// HEB 300 beam on rotators, turned 45 deg
+const beamL=5,rot=[-1.9,1.9];
+rot.forEach(z=>{const r=add(scene,new THREE.Group(),1.35,0,z);add(r,box(0.7,0.6,0.35,gry),0,0.3,0);add(r,cyl(0.32,0.32,0.08,blk),0,0.95,0).rotation.x=Math.PI/2;add(r,box(0.08,0.4,0.3,blk),0,0.75,0)});
+const beam=add(scene,new THREE.Group(),1.35,0.95,0);beam.rotation.z=Math.PI/4;
+const bm=M(0x2a2f36,0.5,0.45);
+add(beam,box(0.3,0.019,beamL,bm),0,0.1405,0);add(beam,box(0.3,0.019,beamL,bm),0,-0.1405,0);add(beam,box(0.011,0.262,beamL,bm),0,0,0);
+[-1.2,-0.4,0.4,1.2].forEach(z=>add(beam,box(0.28,0.262,0.012,stl),0,0,z));
+add(beam,box(0.34,0.34,0.02,stl),0,0,beamL/2);add(beam,box(0.34,0.34,0.02,stl),0,0,-beamL/2);
+const pos={};
+// sparks
+const SN=90,sg=new THREE.BufferGeometry(),sp=new Float32Array(SN*3),sv=[];
+for(let i=0;i<SN;i++)sv.push(new THREE.Vector3(),0);
+sg.setAttribute('position',new THREE.BufferAttribute(sp,3));
+const sparks=new THREE.Points(sg,new THREE.PointsMaterial({color:0xffc23a,size:0.025}));scene.add(sparks);sparks.visible=false;
+const arc=new THREE.PointLight(0x9fd4ff,0,1.5);scene.add(arc);
+const life=new Float32Array(SN);
+
+// joints
+const J=[
+ {n:'J1 Base',min:-180,max:180,g:j1,a:'y',s:1,home:0},
+ {n:'J2 Shoulder',min:-60,max:80,g:j2,a:'z',s:-1,home:15},
+ {n:'J3 Elbow',min:-80,max:160,g:j3,a:'z',s:-1,home:25},
+ {n:'J4 Roll',min:-200,max:200,g:j4,a:'x',s:1,home:0},
+ {n:'J5 Wrist',min:-135,max:135,g:j5,a:'z',s:-1,home:40},
+ {n:'J6 Torch',min:-360,max:360,g:j6,a:'x',s:1,home:0}
+];
+const val=J.map(j=>j.home);
+$('sliders').innerHTML=J.map((j,i)=>`<label for="s${i}"><b>${j.n}</b><output id="o${i}">${j.home}°</output><input type="range" id="s${i}" min="${j.min}" max="${j.max}" step="1" value="${j.home}"></label>`).join('');
+const apply=()=>J.forEach((j,i)=>{j.g.rotation[j.a]=j.s*val[i]*Math.PI/180;$('s'+i).value=Math.round(val[i]);$('o'+i).textContent=Math.round(val[i])+'°'});
+J.forEach((j,i)=>$('s'+i).addEventListener('input',e=>{stopAnim();val[i]=+e.target.value;apply()}));
+apply();
+
+// animations
+let anim=null;
+const btns={spin:$('bSpin'),torch:$('bTorch'),weld:$('bWeld')};
+function stopAnim(){anim=null;Object.values(btns).forEach(b=>b.classList.remove('on'));sparks.visible=false;arc.intensity=0}
+function tween(to,ms,done){const from=val.slice(),t0=performance.now();anim={step(t){const k=Math.min(1,(t-t0)/ms),e=k<.5?2*k*k:1-((-2*k+2)**2)/2;to.forEach((v,i)=>{if(v!=null)val[i]=from[i]+(v-from[i])*e});if(k>=1){anim=null;done&&done()}}}}
+$('bHome').onclick=()=>{stopAnim();tween(J.map(j=>j.home),900)};
+btns.spin.onclick=()=>{stopAnim();btns.spin.classList.add('on');const t0=performance.now(),start=val[0];
+ tween([-180,null,null,null,null,null],(start+180)*8+200,()=>{btns.spin.classList.add('on');const t1=performance.now();anim={step(t){const k=Math.min(1,(t-t1)/4800);val[0]=-180+360*k;if(k>=1){btns.spin.classList.remove('on');tween([0,null,null,null,null,null],1400)}}}});
+ btns.spin.classList.add('on')};
+btns.torch.onclick=()=>{stopAnim();btns.torch.classList.add('on');const s=val[5];tween([null,null,null,null,null,s>=0?-360:360],10,null);const t0=performance.now();anim={step(t){const k=Math.min(1,(t-t0)/3600);val[5]=s+360*(k<.5?2*k*k:1-((-2*k+2)**2)/2);if(k>=1){val[5]=s;btns.torch.classList.remove('on');anim=null}}}};
+btns.weld.onclick=()=>{if(btns.weld.classList.contains('on')){stopAnim();return}stopAnim();btns.weld.classList.add('on');
+ tween([-6,-7,16,0,51,0],1400,()=>{btns.weld.classList.add('on');sparks.visible=true;const t0=performance.now();anim={step(t){const s=(t-t0)/1000,ph=(s%8)/8,k=ph<.5?ph*2:2-ph*2;val[0]=-6+12*k;val[5]=Math.sin(s*12)*18;val[4]=51+Math.sin(s*12)*2;arc.intensity=1.2+Math.random()*1.4}}})};
+
+// resize
+const size=()=>{const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()};
+const ro=new ResizeObserver(size);ro.observe(stage);size();
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const tp=new THREE.Vector3();
+function loop(t){
+ requestAnimationFrame(loop);
+ if(anim){anim.step(t);apply()}
+ if(sparks.visible){tip.getWorldPosition(tp);arc.position.copy(tp);
+  for(let i=0;i<SN;i++){life[i]-=0.03;if(life[i]<=0){life[i]=Math.random();sp[i*3]=tp.x;sp[i*3+1]=tp.y;sp[i*3+2]=tp.z;sv[i*2]=new THREE.Vector3((Math.random()-.5)*.03,Math.random()*.03,(Math.random()-.5)*.03)}
+   const v=sv[i*2];v.y-=0.0012;sp[i*3]+=v.x;sp[i*3+1]=Math.max(0.1,sp[i*3+1]+v.y);sp[i*3+2]+=v.z}
+  sg.attributes.position.needsUpdate=true}
+ ctl.update();renderer.render(scene,cam)}
+if(reduce)ctl.enableDamping=false;
+requestAnimationFrame(loop);
+}
+}
+</script>
+</body>
+</html>
