@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Heavy-duty welding robot arm</title>
-<meta name="claude:search" content="Engineering design, presented by Quantum AI LLC, of a heavy-duty six-axis arc welding robot arm set up to weld HEB and HEA steel beams with a 360 degree rotating base and rotating welding torch. Includes an interactive 3D model with joint sliders and a weld demo, dimensioned side and top layout drawings, a welding cell layout, axis and drive specifications, load calculations and a bill of materials. Styled like an architect's monograph in black, white, concrete grey and safety yellow.">
+<meta name="claude:search" content="Engineering design, presented by Quantum AI LLC, of a heavy-duty six-axis arc welding robot arm set up to weld HEB and HEA steel beams with a 360 degree rotating base and rotating welding torch. Includes an interactive 3D model with joint sliders and a weld demo, dimensioned side and top layout drawings, RV cycloidal and harmonic gearbox designs, servo motor electromagnetic design, the full control system, a welding cell layout, axis and drive specifications, load calculations and a bill of materials. Styled like an architect's monograph in black, white, concrete grey and safety yellow.">
 <style>@font-face{font-family:"Hanken Grotesk";font-weight:400;font-style:normal;font-display:swap;src:url(lib/fonts/hanken-grotesk-latin-400-normal.woff2) format("woff2")}@font-face{font-family:"Hanken Grotesk";font-weight:500;font-style:normal;font-display:swap;src:url(lib/fonts/hanken-grotesk-latin-500-normal.woff2) format("woff2")}@font-face{font-family:"Hanken Grotesk";font-weight:700;font-style:normal;font-display:swap;src:url(lib/fonts/hanken-grotesk-latin-700-normal.woff2) format("woff2")}</style>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#1a1a19);--ink:light-dark(#111,#eceae4);--mute:light-dark(#5d5d58,#a9a79f);--plane:light-dark(#d8d8d4,#2a2a28);--line:light-dark(#111,#d8d8d4);--y:#ffe600;--yk:#111}
@@ -76,7 +76,7 @@ button.on,button.pri{background:var(--y);color:var(--yk);border-color:var(--yk)}
 <style>
 .nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
 .nav .w{display:flex;gap:22px;white-space:nowrap}
-.nav a{color:var(--ink);text-decoration:none;padding:13px 0;font-size:15px}
+.nav a{flex:none;color:var(--ink);text-decoration:none;padding:13px 0;font-size:15px}
 .nav a:hover{text-decoration:underline}
 @media(max-width:900px){.nav{position:static}}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0;border-bottom:1px solid var(--line)}
@@ -84,7 +84,7 @@ button.on,button.pri{background:var(--y);color:var(--yk);border-color:var(--yk)}
 .kpis b{display:block;font-size:clamp(30px,3.6vw,44px);font-weight:500;line-height:1}
 .kpis span{font-size:14px;color:var(--mute)}
 </style>
-<nav class="nav"><div class="w scroll"><a href="#layout">Layout drawing</a><a href="#cell">Welding cell</a><a href="#heb">HEB beam welding</a><a href="#axes">Axes &amp; drives</a><a href="#structure">Structure</a><a href="#welding">Welding package</a><a href="#loads">Load check</a><a href="#bom">Bill of materials</a><a href="#safety">Safety</a></div></nav>
+<nav class="nav"><div class="w scroll"><a href="#layout">Layout drawing</a><a href="#cell">Welding cell</a><a href="#heb">HEB beam welding</a><a href="#axes">Axes &amp; drives</a><a href="#gearbox">Gearboxes</a><a href="#motor">Motors</a><a href="#control">Control system</a><a href="#structure">Structure</a><a href="#welding">Welding package</a><a href="#loads">Load check</a><a href="#bom">Bill of materials</a><a href="#safety">Safety</a></div></nav>
 <div class="kpis w" style="padding:0">
  <div><b>20 kg</b><span>Wrist payload (torch, feeder, sensor)</span></div>
  <div><b>2,060 mm</b><span>Horizontal reach to wrist centre</span></div>
@@ -280,6 +280,106 @@ svg text{font-family:"Hanken Grotesk",sans-serif;fill:var(--ink)}
  <p><b>J6 torch.</b> The wrist is hollow (Ø 50 mm bore), so the welding cable runs through J4, J5 and J6 instead of hanging outside. That allows ±360° torch rotation, enough to weld round a pipe in one pass. A coaxial rotary current joint (600 A) is an option for unlimited J6 rotation.</p>
 </div></section>
 
+<style>
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:820px){.two{grid-template-columns:1fr}}
+#cyc{width:100%;aspect-ratio:1;max-width:420px;display:block;background:var(--plane)}
+.calc{border-left:4px solid var(--y);padding:4px 0 4px 14px;margin:14px 0}
+.calc p{margin:4px 0}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0}
+.flow div{border:1.5px solid var(--line);padding:8px 10px;font-size:14px;background:var(--bg)}
+.flow div.k{background:var(--y);color:#111;border-color:#111}
+.flow span{color:var(--mute)}
+</style>
+<section id="gearbox"><div class="w">
+ <h2>The big three joints use a two-stage RV cycloidal gearbox; the wrist uses harmonic drives</h2>
+ <p>Welding robots need gearboxes with almost no backlash (under 1 arc-minute), high stiffness and high shock capacity in a small size. Ordinary spur or planetary gears can't do this at ratios above 100:1. Two types can: the RV cycloidal drive for the heavy base, shoulder and elbow, and the harmonic (strain-wave) drive for the light, fast wrist.</p>
+ <p><b>Build or buy.</b> For the first prototype, buy proven units (Nabtesco RV-E series and Harmonic Drive CSG series, or equivalents). The designs below are for making the gearboxes in-house later; they match the bought units' ratios and mounting, so either can be fitted.</p>
+ <div class="two">
+  <div>
+   <h3>How the RV gearbox works</h3>
+   <p><b>Stage 1, spur gears.</b> The motor turns a small central pinion. It drives three larger spur gears, each fixed to a crankshaft, giving the first reduction (Z2/Z1).</p>
+   <p><b>Stage 2, cycloid.</b> Each crankshaft has an eccentric. The three eccentrics move two cycloid discs in a small circle inside a ring of pins. The discs have one lobe fewer than there are pins, so each full wobble turns them back by one lobe. That gives a second reduction equal to the pin count.</p>
+   <p><b>Output.</b> The crankshafts sit in a carrier that turns with the discs. The carrier is the gearbox output, held by two large angular contact bearings that also carry the arm's tipping load.</p>
+   <div class="calc"><p><b>Ratio</b> i = 1 + (Z2 / Z1) × Zp</p><p>J2: i = 1 + (46 / 10) × 40 = <b>185</b></p></div>
+  </div>
+  <figure style="margin:0"><canvas id="cyc" width="420" height="420" aria-label="Animated cycloidal drive"></canvas><figcaption class="mute" style="font-size:14px;margin-top:6px">Stage 2 schematic, drawn with 20 pins and enlarged eccentricity so the motion is visible. The black dot is the input crank; the red mark on the disc turns 19× slower, the other way.</figcaption></figure>
+ </div>
+
+ <h3>RV gearbox design data, J1–J3</h3>
+ <div class="scroll"><table class="stack"><thead><tr><th>Item</th><th>J1 base</th><th>J2 shoulder</th><th>J3 elbow</th></tr></thead><tbody id="rvTab"></tbody></table></div>
+
+ <h3>Strength checks, J2 at peak load (1,790 N·m)</h3>
+ <div class="calc">
+  <p><b>Stage 1 tooth bending.</b> Motor torque at the pinion is 11.4 N·m. Force per mesh: Ft = 2T / d ÷ 3 = 2 × 11.4 / 0.015 ÷ 3 = 507 N. Bending stress ≈ Ft × Y × Ka / (b × m) = 507 × 2.5 × 1.5 / (12 × 1.5) = <b>106 MPa</b>, against 500 MPa allowable for case-hardened 20MnCr5. Safety factor 4.7.</p>
+  <p><b>Pin contact.</b> Each disc carries 55% of the torque. Highest pin force: F = 4T / (K1 × Zc × rp) = 4 × 985 / (0.5 × 39 × 0.120) = 1,683 N. Hertz stress σ = 0.418 √(F E / (b ρ)) = <b>1,059 MPa</b>, against about 1,500 MPa for 52100 steel at 60 HRC. Safety factor 1.4 at peak; normal running is far lower.</p>
+  <p><b>Shortening coefficient.</b> K1 = e × Zp / rp = 1.5 × 40 / 120 = 0.50, inside the 0.5–0.8 range that avoids undercut on the disc profile.</p>
+ </div>
+
+ <h3>Harmonic drive design data, J4–J6</h3>
+ <p>A harmonic drive has three parts. An oval <b>wave generator</b> (cam plus thin ball bearing) on the motor shaft bends a thin steel cup, the <b>flexspline</b>, into an oval. Its outer teeth mesh with the fixed <b>circular spline</b> at two points. The circular spline has 2 more teeth, so each motor turn moves the flexspline back by 2 teeth: i = Zf / (Zc − Zf).</p>
+ <div class="scroll"><table class="stack"><thead><tr><th>Item</th><th>J4 roll</th><th>J5 bend</th><th>J6 torch</th></tr></thead><tbody id="hdTab"></tbody></table></div>
+ <div class="calc"><p><b>Flexspline bending (J4).</b> Radial deflection w0 = m = 0.5 mm, wall s = 1.0 mm, radius r = 50 mm: σ ≈ 3 E w0 s / r² = 3 × 206,000 × 0.5 × 1 / 50² = <b>124 MPa</b>, against a fatigue limit of about 450 MPa for quenched and tempered 4340 steel. Safety factor 3.6, for unlimited life.</p></div>
+
+ <h3>Manufacturing route</h3>
+ <div class="scroll"><table class="stack"><thead><tr><th>Part</th><th>Material</th><th>Process</th><th>Tolerance</th></tr></thead><tbody id="mfgTab"></tbody></table></div>
+</div></section>
+
+<section id="motor"><div class="w">
+ <h2>One family of four permanent-magnet servo motors drives all six axes</h2>
+ <p>Each motor is a brushless permanent-magnet synchronous motor (PMSM) with an absolute encoder and a holding brake. Using one design family with four sizes cuts tooling and spare parts. J1 and J2 share the largest motor; J4 and J5 share the small one.</p>
+ <div class="scroll"><table class="stack"><thead><tr><th>Item</th><th>M3 · J1, J2</th><th>M2 · J3</th><th>M1 · J4, J5</th><th>M0 · J6</th></tr></thead><tbody id="mTab"></tbody></table></div>
+ <h3>Why each motor is that size</h3>
+ <div class="scroll"><table class="stack"><thead><tr><th>Axis</th><th>Peak joint torque</th><th>÷ (ratio × efficiency)</th><th>Motor peak needed</th><th>Motor speed needed</th><th>Motor</th></tr></thead><tbody id="mSz"></tbody></table></div>
+ <p class="mute">J2 and J3 also hold the arm against gravity all the time: 5.6 N·m and 4.8 N·m continuous at the motor. That is why they get motors with high rated (continuous) torque, not only high peak torque.</p>
+
+ <h3>Detailed electromagnetic design, M3 (3.0 kW)</h3>
+ <div class="two">
+  <div class="calc">
+   <p><b>Topology.</b> 10 poles, 12 slots, concentrated (tooth) windings. Winding factor 0.933. Short end-turns, low cogging torque, low copper loss.</p>
+   <p><b>Size from torque.</b> T = σ × (π/2) × D² × L. With airgap shear stress σ = 12 kPa (natural cooling), D = 80 mm, L = 80 mm: T = 12,000 × 1.571 × 0.0064 × 0.08 = <b>9.65 N·m</b>.</p>
+   <p><b>Airgap flux.</b> N42SH magnets (Br 1.2 T at 100 °C), 4 mm thick, effective gap 1.1 mm: Bg ≈ Br × hm / (hm + μr × g) = <b>0.93 T</b>; fundamental 0.90 T.</p>
+   <p><b>Flux per pole.</b> Pole pitch τ = πD / 2p = 25.4 mm; Φ = (2/π) × Bg1 × τ × L = <b>1.16 mWb</b>.</p>
+   <p><b>Turns.</b> Back-EMF target Ke = 60 V/krpm line-line, so 34.6 V per phase at 1,000 rpm (83.3 Hz). N = E / (4.44 f kw Φ) = <b>86 turns per phase</b>, built as 4 coils × 22 turns.</p>
+   <p><b>Torque constant.</b> Kt = 0.01654 × Ke = <b>0.99 N·m/A</b>. Rated 9.6 A, peak 29 A.</p>
+   <p><b>Wire.</b> 2 × Ø1.12 mm in parallel = 1.97 mm², current density 4.9 A/mm². Copper per slot 87 mm², fill factor 0.45.</p>
+   <p><b>Losses at rated load.</b> Phase resistance 0.16 Ω at 20 °C, 0.22 Ω at 120 °C. Copper 63 W, iron 45 W, friction and other 25 W. Efficiency ≈ <b>94–95%</b>.</p>
+  </div>
+  <figure style="margin:0">
+   <svg viewBox="0 0 320 320" role="img" aria-label="Motor cross-section, 12 slots 10 poles" id="motSvg" style="width:100%;max-width:400px"></svg>
+   <figcaption class="mute" style="font-size:14px">M3 cross-section: 12-tooth stator (grey), 10 magnets on the rotor (yellow = N, black = S), 0.8 mm airgap.</figcaption>
+  </figure>
+ </div>
+ <h3>Motor construction</h3>
+ <div class="scroll"><table class="stack"><thead><tr><th>Part</th><th>Design</th></tr></thead><tbody id="mCon"></tbody></table></div>
+</div></section>
+
+<section id="control"><div class="w">
+ <h2>One controller runs the 6 robot axes, the track, the rotators and the welder over a 1 ms EtherCAT network</h2>
+ <h3>Control path, from program to arc</h3>
+ <div class="flow"><div>Teach pendant / offline program</div><span>→</span><div class="k">Robot controller<br>kinematics + path</div><span>→</span><div>EtherCAT 1 ms</div><span>→</span><div>8 servo drives</div><span>→</span><div>Motors + encoders</div><span>→</span><div>Gearboxes → arm</div></div>
+ <div class="flow"><div class="k">Robot controller</div><span>→</span><div>Weld power source<br>(current, voltage, wire)</div><span>·</span><div>Laser seam sensor</div><span>·</span><div>Safety PLC (FSoE)</div><span>·</span><div>Cell I/O</div></div>
+
+ <h3>System architecture</h3>
+ <div class="scroll"><table class="stack"><thead><tr><th>Block</th><th>Hardware</th><th>What it does</th></tr></thead><tbody id="cArch"></tbody></table></div>
+
+ <h3>Servo control loops</h3>
+ <p>Each drive runs field-oriented control (FOC) in three nested loops. The controller adds feedforward torque from the arm's dynamic model, so the loops only correct small errors. That keeps the torch on the seam during fast moves and weaving. Bar length shows how often each layer updates.</p>
+ <div class="bars" id="loops"></div>
+
+ <h3>Motion software</h3>
+ <div class="scroll"><table class="stack"><thead><tr><th>Function</th><th>Method</th></tr></thead><tbody id="cSw"></tbody></table></div>
+
+ <h3>Electrical supply and cabinet</h3>
+ <div class="scroll"><table class="stack"><thead><tr><th>Item</th><th>Rating</th></tr></thead><tbody id="cPow"></tbody></table></div>
+
+ <h3>Main I/O list</h3>
+ <div class="scroll"><table class="stack"><thead><tr><th>Signal</th><th>Type</th><th>From / to</th></tr></thead><tbody id="cIO"></tbody></table></div>
+
+ <h3>Build and commissioning steps</h3>
+ <div class="bars" id="build"></div>
+</div></section>
+
 <section id="structure"><div class="w">
  <h2>The heavy parts sit low, so the moving arm stays light and stiff</h2>
  <div class="scroll"><table class="stack"><thead><tr><th>Part</th><th>Material &amp; process</th><th>Mass</th><th>Design note</th></tr></thead><tbody id="strTab"></tbody></table></div>
@@ -346,12 +446,12 @@ rows('dims',[
 ]);
 
 const AX=[
- ['J1','Base rotation','±180° (360°)','150°/s','5.5 kW, 35 N·m','RV-160E, i=171','2,940 N·m'],
- ['J2','Shoulder (lower arm)','+80° / −60°','140°/s','5.5 kW, 35 N·m','RV-320E, i=185','3,136 N·m'],
- ['J3','Elbow (upper arm)','+160° / −80°','150°/s','3.5 kW, 22 N·m','RV-110E, i=161','1,078 N·m'],
- ['J4','Forearm roll','±200°','260°/s','1.5 kW, 7.2 N·m','Harmonic CSG-40, i=100','294 N·m'],
- ['J5','Wrist bend','±135°','250°/s','1.5 kW, 7.2 N·m','Harmonic CSG-32, i=100','178 N·m'],
- ['J6','Torch rotation','±360°','400°/s','0.75 kW, 2.4 N·m','Harmonic CSG-25, i=80','98 N·m']
+ ['J1','Base rotation','±180° (360°)','150°/s','M3 3.0 kW, 9.55 N·m','RV-160E, i=171','2,940 N·m'],
+ ['J2','Shoulder (lower arm)','+80° / −60°','140°/s','M3 3.0 kW, 9.55 N·m','RV-320E, i=185','3,136 N·m'],
+ ['J3','Elbow (upper arm)','+160° / −80°','150°/s','M2 2.0 kW, 6.37 N·m','RV-110E, i=161','1,078 N·m'],
+ ['J4','Forearm roll','±200°','260°/s','M1 0.75 kW, 2.39 N·m','Harmonic CSG-40, i=100','294 N·m'],
+ ['J5','Wrist bend','±135°','250°/s','M1 0.75 kW, 2.39 N·m','Harmonic CSG-32, i=100','178 N·m'],
+ ['J6','Torch rotation','±360°','400°/s','M0 0.4 kW, 1.27 N·m','Harmonic CSG-25, i=80','98 N·m']
 ];
 rows('axTab',AX);
 
@@ -378,7 +478,7 @@ rows('wTab',[
  ['Gas','Ar/CO₂ 82/18, electronic flow control 10–25 L/min']
 ]);
 
-const peak=[2210,1790,640,150,95,44],rate=[2940,3136,1078,294,178,98];
+const peak=[2210,1790,900,150,95,44],rate=[2940,3136,1078,294,178,98];
 $('bars').innerHTML=peak.map((p,i)=>{const pc=Math.round(p/rate[i]*100);return `<div><span>${AX[i][0]} ${AX[i][1].split(' (')[0]}</span><i><b style="width:${pc}%"></b></i><span>${pc}%</span></div>`}).join('');
 
 rows('bomTab',[
@@ -388,7 +488,7 @@ rows('bomTab',[
  ['4','Lower arm casting','1','A356-T6'],
  ['5','Upper arm casting + J3 housing','1','A356-T6 / S355'],
  ['6','Hollow wrist unit J4–J6','1','IP67, Ø 50 bore'],
- ['7','AC servo motors with brake and 23-bit encoder','6','0.75–5.5 kW, see axes table'],
+ ['7','AC servo motors with brake and 23-bit encoder','6','0.4–3.0 kW (M0–M3), see motors'],
  ['8','RV cycloidal reducers','3','RV-160E, RV-320E, RV-110E'],
  ['9','Harmonic drive reducers','3','CSG-40, CSG-32, CSG-25'],
  ['10','Gas spring counterbalance','1','18 kN nitrogen'],
@@ -450,6 +550,166 @@ rows('hebP',[
 const seq=[['Load on rotators, clamp',6],['Laser scan all joints',5],['Weld side A (balanced)',14],['Rotate 180°',2],['Weld side B',14],['Torch clean, cool',4],['End plates all round',12],['Visual check, unload',8]];
 const tot=seq.reduce((a,b)=>a+b[1],0);
 $('hebSeq').innerHTML=seq.map(([n,m],i)=>`<div><span>${i+1}. ${n}</span><i><b style="width:${Math.round(m/14*100)}%"></b></i><span>${m} min</span></div>`).join('')+`<div><span><b>Total</b></span><i></i><span><b>${tot} min</b></span></div>`;
+
+rows('rvTab',[
+ ['Ratio','171','185','161'],
+ ['Stage 1: pinion Z1 / crank gear Z2','12 / 51','10 / 46','12 / 48'],
+ ['Stage 1 module, face width','1.5 mm, 14 mm','1.5 mm, 12 mm','1.25 mm, 10 mm'],
+ ['Pinion profile shift','+0.3','+0.4 (avoids undercut at 10 teeth)','+0.3'],
+ ['Crankshafts','3, at 120°','3, at 120°','2, at 180°'],
+ ['Pins Zp / disc lobes Zc','40 / 39','40 / 39','40 / 39'],
+ ['Pin circle diameter','220 mm','240 mm','180 mm'],
+ ['Pin diameter','8 mm','9 mm','7 mm'],
+ ['Eccentricity e','1.3 mm','1.5 mm','1.1 mm'],
+ ['Cycloid discs','2 × 12 mm, 180° apart','2 × 12 mm, 180° apart','2 × 10 mm, 180° apart'],
+ ['Rated output torque','2,940 N·m','3,136 N·m','1,078 N·m'],
+ ['Allowed start/stop torque','5,880 N·m','7,840 N·m','2,695 N·m'],
+ ['Backlash / lost motion','< 1 arc-min','< 1 arc-min','< 1 arc-min'],
+ ['Torsional stiffness','1,180 N·m/arc-min','1,690 N·m/arc-min','420 N·m/arc-min'],
+ ['Main bearings','Angular contact, back to back','Angular contact, back to back','Angular contact, back to back'],
+ ['Housing OD × length','Ø 290 × 120 mm','Ø 310 × 132 mm','Ø 240 × 104 mm'],
+ ['Mass','≈ 24 kg','≈ 31 kg','≈ 14 kg'],
+ ['Lubrication','Molywhite RE00 grease, change every 20,000 h','Same','Same']
+]);
+rows('hdTab',[
+ ['Size','CSG-40 class','CSG-32 class','CSG-25 class'],
+ ['Ratio','100','100','80'],
+ ['Flexspline teeth Zf','200','200','160'],
+ ['Circular spline teeth Zc','202','202','162'],
+ ['Module','0.50 mm','0.40 mm','0.40 mm'],
+ ['Pitch diameter','100 mm','80 mm','64 mm'],
+ ['Flexspline wall','1.0 mm','0.8 mm','0.65 mm'],
+ ['Rated torque at 2,000 rpm','294 N·m','178 N·m','98 N·m'],
+ ['Peak needed (from load check)','150 N·m','95 N·m','44 N·m'],
+ ['Backlash','< 1 arc-min (zero by design)','< 1 arc-min','< 1 arc-min'],
+ ['Hollow shaft','Ø 50 mm (weld cable)','Ø 40 mm','Ø 32 mm']
+]);
+rows('mfgTab',[
+ ['Cycloid disc','52100 (GCr15) bearing steel','Wire cut, hardened 60–62 HRC, profile ground with ±0.005 mm modification','Profile ±0.005 mm'],
+ ['Pins','52100','Hardened 62 HRC, centreless ground','Ø g5'],
+ ['Pin housing','42CrMo4','Machined, induction hardened pin grooves','Pitch ±0.005 mm'],
+ ['Crankshaft','20MnCr5','Carburised, ground eccentric and journals','Eccentric ±0.003 mm'],
+ ['Spur gears','20MnCr5','Hobbed, carburised 58–62 HRC, ground','ISO 1328 grade 5'],
+ ['Flexspline','4340 (40CrNiMoA)','Forged cup, Q&T 36–40 HRC, teeth shaped, shot peened','Wall ±0.01 mm'],
+ ['Circular spline','Ductile iron or S45C','Broached or shaped internal teeth','ISO grade 5'],
+ ['Wave generator','52100 thin-section bearing on 42CrMo4 cam','Cam ground to ellipse','Ellipse ±0.005 mm']
+]);
+const MD=[
+ ['Rated power','3.0 kW','2.0 kW','0.75 kW','0.4 kW'],
+ ['Rated / peak torque','9.55 / 28.6 N·m','6.37 / 19.1 N·m','2.39 / 7.16 N·m','1.27 / 3.8 N·m'],
+ ['Rated / max speed','3,000 / 5,000 rpm','3,000 / 5,000 rpm','3,000 / 6,000 rpm','3,000 / 6,000 rpm'],
+ ['Rated / peak current','9.6 / 29 A','6.5 / 20 A','4.6 / 14 A','2.6 / 8 A'],
+ ['Torque constant Kt','0.99 N·m/A','0.98 N·m/A','0.52 N·m/A','0.49 N·m/A'],
+ ['Poles / slots','10 / 12','10 / 12','8 / 9','8 / 9'],
+ ['Rotor OD × stack','80 × 80 mm','80 × 55 mm','46 × 50 mm','34 × 42 mm'],
+ ['Flange (frame size)','130 mm','130 mm','80 mm','60 mm'],
+ ['Rotor inertia','12.1 kg·cm²','8.6 kg·cm²','1.4 kg·cm²','0.42 kg·cm²'],
+ ['Brake holding torque','12 N·m','8 N·m','3.2 N·m','1.5 N·m'],
+ ['Mass with brake','9.8 kg','7.5 kg','3.1 kg','1.6 kg']
+];
+rows('mTab',MD);
+rows('mSz',[
+ ['J1','2,210 N·m','171 × 0.85','15.2 N·m','4,275 rpm','M3'],
+ ['J2','1,790 N·m','185 × 0.85','11.4 N·m','4,317 rpm','M3'],
+ ['J3','900 N·m','161 × 0.85','6.6 N·m','4,025 rpm','M2'],
+ ['J4','150 N·m','100 × 0.75','2.0 N·m','4,333 rpm','M1'],
+ ['J5','95 N·m','100 × 0.75','1.3 N·m','4,167 rpm','M1'],
+ ['J6','44 N·m','80 × 0.75','0.73 N·m','5,333 rpm','M0']
+]);
+rows('mCon',[
+ ['Stator core','0.35 mm silicon steel laminations (M270-35A), segmented teeth for high slot fill'],
+ ['Winding','Class H enamelled copper, Class F system (155 °C), vacuum-impregnated with epoxy'],
+ ['Rotor','Surface magnets N42SH (to 150 °C), bonded and held by a 0.3 mm carbon-fibre sleeve; magnets skewed 1 slot pitch to cut cogging'],
+ ['Shaft','42CrMo4, keyless taper fit to gearbox input'],
+ ['Bearings','Deep groove 6206-2RS (drive end), 6204-2RS (rear)'],
+ ['Encoder','23-bit single-turn absolute, multi-turn by battery-free Wiegand counter, BiSS-C serial'],
+ ['Brake','24 V DC spring-applied, released when powered, tested at every start-up'],
+ ['Thermal','PT1000 sensor in the winding; trip at 140 °C, warning at 120 °C'],
+ ['Protection','IP65 housing, IP67 shaft seal on wrist motors (spatter and coolant)'],
+ ['Connectors','M23 power (4 + 2 brake), M17 encoder; single-cable option for the wrist']
+]);
+rows('cArch',[
+ ['Robot controller','Industrial PC, 8-core x86, real-time Linux (PREEMPT_RT)','Kinematics, path planning, weld logic, user programs'],
+ ['Fieldbus','EtherCAT, 1 ms cycle, distributed clocks (< 1 µs jitter)','Links controller to every drive and device'],
+ ['Servo drives','8 × 400 V drives on a shared DC bus: 2 × 30 A (J1, J2), 1 × 20 A (J3), 3 × 10 A (J4–J6), 1 × 30 A (track), 1 × 10 A (rotators)','Current, speed and position loops; STO safety input'],
+ ['Braking','Regenerative DC bus + 2 kW braking resistor','Absorbs energy when the arm slows down'],
+ ['Safety PLC','FSoE (Safety over EtherCAT), PL d / SIL 2','E-stops, door, light curtain, safe speed and zones'],
+ ['Welding interface','Digital EtherCAT/Ethernet link to the power source','Sets job, current, voltage, wire speed; reads arc data'],
+ ['Seam sensor','Laser line sensor on Ethernet, 300 Hz','Finds and tracks the joint on the beam'],
+ ['Teach pendant','10" touch screen, 3-position enabling switch, E-stop','Jogging, teaching points, running programs'],
+ ['Offline programming','PC software that imports beam CAD (DSTV/NC1 from Tekla)','Generates weld paths for each beam automatically']
+]);
+const LP=[['Current loop (torque)','16 kHz PWM, 62.5 µs',100],['Speed loop','8 kHz, 125 µs',50],['Position loop','4 kHz in the drive',25],['Path interpolation','1 ms, sent over EtherCAT',6],['Path planner','4 ms, S-curve with jerk limit',2]];
+$('loops').innerHTML=LP.map(([n,r,w])=>`<div><span>${n}</span><i><b style="width:${w}%"></b></i><span>${r.split(',')[0]}</span></div>`).join('');
+rows('cSw',[
+ ['Inverse kinematics','Closed-form solution for the spherical wrist (J4–J6 axes meet at one point); 8 solutions, picks the nearest'],
+ ['Singularity handling','Detects wrist and elbow singularities, slows down or uses J4 roll to pass'],
+ ['Path types','Joint, linear and circular moves; blending between segments'],
+ ['Dynamics','Recursive Newton-Euler model gives gravity and inertia torque feedforward'],
+ ['Payload identification','Measures torch mass and centre of gravity automatically'],
+ ['Weaving','Zigzag, triangle and circle patterns, 0–10 mm amplitude, 0.5–5 Hz'],
+ ['Touch sensing','Wire touches the steel at 48 V to find plate edges before welding'],
+ ['Arc tracking','Reads welding current during weaving and corrects height and side'],
+ ['Coordinated motion','Robot, track and rotators move as one 8-axis system'],
+ ['Collision detection','Compares real and model torque; stops in under 10 ms'],
+ ['Logging','Every weld saved with current, voltage, speed and time for quality records']
+]);
+rows('cPow',[
+ ['Supply','415 V, 3-phase, 50 Hz (Oman standard), TN-S earthing'],
+ ['Connected load','Robot servos 9.9 kW + track 3 kW + rotators 3 kW + welder ≈ 25 kVA → supply 45 kVA'],
+ ['Main isolator / breaker','100 A lockable isolator, 80 A MCCB'],
+ ['Line side','Line reactor 4% and EMC filter (EN 61800-3, C2)'],
+ ['Control power','24 V DC 20 A supply with buffer module; UPS for the controller (10 min)'],
+ ['Cabinet','IP54, 1,200 × 2,000 × 600 mm, air-conditioned (ambient up to 50 °C)'],
+ ['Motor cables','Shielded 4 × 2.5 mm² + 2 × 1 mm² brake, rated for torsion ±180°/m and 10 million cycles'],
+ ['Earthing','Separate weld-return path to the beam; robot frame bonded, never used as weld return']
+]);
+rows('cIO',[
+ ['Emergency stops (3 off)','Safety input, dual channel','Pendant, cabinet, door'],
+ ['Door interlock','Safety input, dual channel','Fence door'],
+ ['Light curtains (2)','Safety input, OSSD','Load ends'],
+ ['STO to 8 drives','Safety output','Safety PLC → drives'],
+ ['Brake release (6)','24 V output via safe relay','Drives → motors'],
+ ['Arc on / arc established','Digital out / in','Controller ↔ welder'],
+ ['Gas valve, wire inch, wire retract','Digital outputs','Controller → feeder'],
+ ['Collision sensor','Digital input, normally closed','Torch mount'],
+ ['Coolant flow OK','Digital input','Water cooler'],
+ ['Torch cleaner: ream, spray, cut','Digital outputs','Cleaning station'],
+ ['Rotator clamps closed','Digital inputs','Beam rotators'],
+ ['Fume extraction running','Digital input','Extraction unit']
+]);
+const BS=[['Machine castings and gear parts',10],['Assemble and test gearboxes on a test bench',3],['Wind, assemble and test motors',3],['Build arm, fit harness',3],['Build and test control cabinet',4],['Power-up, axis tuning, calibration',2],['Kinematic calibration with laser tracker',1],['Weld trials, WPS approval',2],['Install at site, safety check, training',2]];
+const bmax=Math.max(...BS.map(b=>b[1]));
+$('build').innerHTML=BS.map(([n,w],i)=>`<div><span>${i+1}. ${n}</span><i><b style="width:${w/bmax*100}%"></b></i><span>${w} wk</span></div>`).join('')+'<div><span><b>Typical prototype</b></span><i></i><span><b>6–8 months</b></span></div>';
+
+/* motor cross-section */
+{const sv=$('motSvg'),c=160,P=[];const pol=(r,a)=>[c+r*Math.cos(a),c+r*Math.sin(a)];
+P.push(`<circle cx="${c}" cy="${c}" r="150" class="fl"/>`,`<circle cx="${c}" cy="${c}" r="112" style="fill:var(--bg);stroke:var(--line);stroke-width:1.5"/>`);
+for(let k=0;k<12;k++){const a=k*Math.PI/6,w=0.17,t1=pol(112,a-w),t2=pol(112,a+w),t3=pol(68,a+0.11),t4=pol(68,a-0.11),s1=pol(64,a-0.26),s2=pol(64,a+0.26);
+P.push(`<path d="M${t1} L${t4} L${s1} A64 64 0 0 1 ${s2} L${t3} L${t2}Z" class="fl"/>`);
+const m=pol(92,a+Math.PI/12);P.push(`<circle cx="${m[0]}" cy="${m[1]}" r="9" style="fill:#c46a1b;stroke:#111;stroke-width:1"/>`)}
+P.push(`<circle cx="${c}" cy="${c}" r="58" class="fl"/>`);
+for(let k=0;k<10;k++){const a0=k*Math.PI/5+0.05,a1=(k+1)*Math.PI/5-0.05,o=pol(62,a0),o2=pol(62,a1),i2=pol(54,a1),i1=pol(54,a0);
+P.push(`<path d="M${o} A62 62 0 0 1 ${o2} L${i2} A54 54 0 0 0 ${i1}Z" style="fill:${k%2?'#111':'#ffe600'};stroke:#111;stroke-width:1"/>`)}
+P.push(`<circle cx="${c}" cy="${c}" r="20" style="fill:#9a9a95;stroke:#111"/>`,`<text x="${c}" y="${c+4}" text-anchor="middle" font-size="11">shaft</text>`,`<text x="${c}" y="22" text-anchor="middle" font-size="12">stator Ø 130</text>`,`<text x="250" y="300" font-size="11">copper coil</text>`);
+sv.innerHTML=P.join('')}
+
+/* cycloid animation */
+{const cv=$('cyc'),g=cv.getContext('2d'),N=20,R=150,Rr=10,E=7,cx=210,cy=210;
+const prof=[];for(let k=0;k<=720;k++){const t=k/720*2*Math.PI,ps=Math.atan2(Math.sin((1-N)*t),R/(E*N)-Math.cos((1-N)*t));prof.push([R*Math.cos(t)-Rr*Math.cos(t+ps)-E*Math.cos(N*t),-R*Math.sin(t)+Rr*Math.sin(t+ps)+E*Math.sin(N*t)])}
+const ink=()=>getComputedStyle(document.body).color;let ph=0,last=0;
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function draw(ts){const col=ink();g.clearRect(0,0,420,420);
+ g.strokeStyle=col;g.lineWidth=2;
+ for(let k=0;k<N;k++){const a=k/N*2*Math.PI;g.beginPath();g.arc(cx+R*Math.cos(a),cy+R*Math.sin(a),Rr,0,7);g.fillStyle='#8d8d88';g.fill();g.stroke()}
+ const ex=cx+E*Math.cos(ph),ey=cy+E*Math.sin(ph),rot=-ph/(N-1);
+ g.save();g.translate(ex,ey);g.rotate(rot);g.beginPath();prof.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fillStyle='rgba(255,230,0,.85)';g.fill();g.stroke();
+ for(let k=0;k<6;k++){const a=k/6*2*Math.PI;g.beginPath();g.arc(85*Math.cos(a),85*Math.sin(a),16,0,7);g.fillStyle='#fff';g.fill();g.stroke()}
+ g.beginPath();g.arc(0,0,30,0,7);g.fillStyle='#fff';g.fill();g.stroke();
+ g.fillStyle='#e4002b';g.fillRect(-4,-128,8,26);g.restore();
+ g.beginPath();g.arc(cx,cy,5,0,7);g.fillStyle=col;g.fill();g.beginPath();g.moveTo(cx,cy);g.lineTo(ex+24*Math.cos(ph),ey+24*Math.sin(ph));g.lineWidth=4;g.stroke();
+ if(!still){ph+=0.05;requestAnimationFrame(draw)}}
+draw()}
 
 /* ---------- 3D model ---------- */
 const stage=$('stage');
